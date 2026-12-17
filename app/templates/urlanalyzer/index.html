@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}URL Security Analyzer{% endblock %}
+{% block page_title %}URL Security Analyzer{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>URL Security Analyzer</h1>
+    <p class="sub">Defensive, heuristic analysis. The URL is treated as untrusted input and is never opened by the server.</p></div>
+</div>
+
+<div class="card form" style="max-width:820px">
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field"><label>URL to analyze</label>
+    <input type="text" name="url" value="{{ submitted }}" placeholder="https://example.com/login" autocomplete="off">
+    <div class="hint">No request is made to this address. Analysis is based on the URL structure only.</div>
+  </div>
+  <button class="btn" type="submit">Analyze</button>
+</form>
+</div>
+
+{% if result %}
+<div class="card" style="max-width:820px;margin-top:1rem">
+  <div style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap">
+    <h3 style="margin:0">Result</h3>
+    <span class="status risk-{{ result.risk }}">{{ result.risk | upper }} RISK</span>
+    <span class="sub" style="color:var(--card-muted)">score {{ result.score }}</span>
+  </div>
+  <p class="mono" style="word-break:break-all;background:#f5f7fb;padding:.6rem;border-radius:9px;margin:.8rem 0">{{ result.url }}</p>
+
+  {% if result.parsed %}
+  <table class="tbl" style="margin-bottom:1rem">
+    <tr><th>Scheme</th><td>{{ result.parsed.scheme or '—' }}</td><th>Host</th><td>{{ result.parsed.host or '—' }}</td></tr>
+    <tr><th>Port</th><td>{{ result.parsed.port or 'default' }}</td><th>Path</th><td>{{ result.parsed.path or '/' }}</td></tr>
+  </table>
+  {% endif %}
+
+  <h3>Detected indicators</h3>
+  <table class="tbl">
+    <thead><tr><th>Indicator</th><th>Explanation</th><th>Weight</th></tr></thead>
+    <tbody>
+    {% for ind in result.indicators %}
+      <tr><td><strong>{{ ind.title }}</strong></td><td>{{ ind.detail }}</td><td>{{ ind.weight }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:1rem">Recommended actions</h3>
+  <ul class="prose" style="margin:0;padding-left:1.1rem">
+    {% for r in result.recommendations %}<li style="margin-bottom:.3rem">{{ r }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endblock %}

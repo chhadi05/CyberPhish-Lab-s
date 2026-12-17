@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New' if mode=='new' else 'Edit' }} campaign{% endblock %}
+{% block page_title %}{{ 'New campaign' if mode=='new' else 'Edit campaign' }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ 'Create campaign' if mode=='new' else 'Edit campaign' }}</h1>
+    <p class="sub">Every campaign requires an explicit authorization record and scope.</p></div>
+</div>
+
+{% for field, errs in form.errors.items() %}
+  {% for e in errs %}<div class="flash flash-danger">{{ form[field].label.text }}: {{ e }}</div>{% endfor %}
+{% endfor %}
+
+<div class="card form" style="max-width:820px">
+<form method="post">
+  {{ form.csrf_token }}
+  <div class="field"><label>Campaign name</label>{{ form.name(placeholder="Q1 Finance awareness drill") }}</div>
+  <div class="field"><label>Description</label>{{ form.description(rows=2, placeholder="Purpose and audience of this exercise") }}</div>
+  <div class="row">
+    <div class="field"><label>Simulation template</label>{{ form.template_id() }}</div>
+    <div class="field"><label>Sender account</label>{{ form.sender_id() }}
+      <div class="hint">Can be set later before sending emails.</div></div>
+  </div>
+
+  <h3 style="margin:1.2rem 0 .4rem;font-size:.95rem">Authorization (required)</h3>
+  <div class="row">
+    <div class="field"><label>Authorization reference</label>{{ form.authorization_reference(placeholder="e.g. TICKET-1234 / signed approval") }}</div>
+    <div class="field"><label>Authorized by</label>{{ form.authorized_by(placeholder="Name / role of approver") }}</div>
+  </div>
+  <div class="field"><label>Authorized scope</label>{{ form.authorized_scope(rows=3, placeholder="Which groups, how many, consent basis, time window") }}</div>
+
+  <h3 style="margin:1.2rem 0 .4rem;font-size:.95rem">Schedule</h3>
+  <div class="row">
+    <div class="field"><label>Start</label>{{ form.start_at() }}</div>
+    <div class="field"><label>End</label>{{ form.end_at() }}</div>
+    <div class="field"><label>Links expire at</label>{{ form.expires_at() }}
+      <div class="hint">After this, simulation links stop working.</div></div>
+  </div>
+
+  <button class="btn" type="submit">{{ form.submit.label.text }}</button>
+  <a class="btn btn-ghost" href="{{ url_for('campaigns.index') if mode=='new' else url_for('campaigns.detail', campaign_id=c.id) }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

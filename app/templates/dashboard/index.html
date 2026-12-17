@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block head %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Overview</h1>
+    <p class="sub">Security-awareness training activity at a glance.</p>
+  </div>
+  <div class="spacer"></div>
+  <a class="btn" href="{{ url_for('campaigns.index') }}">Manage campaigns</a>
+</div>
+
+<div class="grid cards">
+  <div class="card stat"><span class="n">{{ overview.total_campaigns }}</span><span class="l">Total campaigns</span>
+    <span class="sub">{{ overview.active_campaigns }} active · {{ overview.completed_campaigns }} completed</span></div>
+  <div class="card stat"><span class="n">{{ overview.total_participants }}</span><span class="l">Participants</span>
+    <span class="sub">{{ overview.enrollments }} enrollments</span></div>
+  <div class="card stat"><span class="n accent">{{ overview.emails_sent }}</span><span class="l">Emails sent</span>
+    <span class="sub">{{ overview.delivery_rate }}% success · {{ overview.emails_failed }} failed</span></div>
+  <div class="card stat"><span class="n">{{ overview.links_opened }}</span><span class="l">Simulation links opened</span>
+    <span class="sub">{{ overview.open_rate }}% open rate</span></div>
+  <div class="card stat"><span class="n">{{ overview.training_completed }}</span><span class="l">Training completed</span>
+    <span class="sub">{{ overview.completion_rate }}% completion</span></div>
+</div>
+
+<div class="grid cols-2" style="margin-top:1rem">
+  <div class="card">
+    <h3>Awareness funnel</h3>
+    <div style="height:240px"><canvas id="chart-funnel"></canvas></div>
+  </div>
+  <div class="card">
+    <h3>Interactions (last 14 days)</h3>
+    <div style="height:240px"><canvas id="chart-trend"></canvas></div>
+  </div>
+</div>
+
+<div class="grid cols-2" style="margin-top:1rem">
+  <div class="card">
+    <h3>Campaign performance</h3>
+    {% if performance %}
+    <table class="tbl">
+      <thead><tr><th>Campaign</th><th>Status</th><th>Sent</th><th>Open</th><th>Done</th></tr></thead>
+      <tbody>
+        {% for p in performance %}
+        <tr>
+          <td><a href="{{ url_for('campaigns.index') }}">{{ p.name }}</a></td>
+          <td><span class="status status-{{ p.status }}">{{ p.status }}</span></td>
+          <td>{{ p.sent }}/{{ p.participants }}</td>
+          <td>{{ p.open_rate }}%</td>
+          <td>{{ p.completion_rate }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty"><div class="big">◎</div><p>No campaigns yet.</p></div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3>Recent activity</h3>
+    {% if recent %}
+    <table class="tbl">
+      <thead><tr><th>When (UTC)</th><th>Event</th><th>Campaign</th></tr></thead>
+      <tbody>
+        {% for r in recent %}
+        <tr><td>{{ r.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ r.event_type.replace('_',' ') }}</td><td>{{ r.campaign }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty"><div class="big">🕑</div><p>No activity recorded yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+
+<script type="application/json" id="data-funnel">{{ funnel | tojson }}</script>
+<script type="application/json" id="data-trend">{{ trend | tojson }}</script>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

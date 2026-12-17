@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Report — {{ c.name }}{% endblock %}
+{% block page_title %}Campaign report{% endblock %}
+{% block head %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ c.name }} <span class="status status-{{ c.status }}">{{ c.status }}</span></h1>
+    <p class="sub">Awareness results and recommendations.</p></div>
+  <div class="spacer"></div>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('reports.campaign_pdf', campaign_id=c.id) }}">Export PDF</a>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('campaigns.export_csv', campaign_id=c.id) }}">Export CSV</a>
+</div>
+
+<div class="grid cards">
+  <div class="card stat"><span class="n">{{ m.participants }}</span><span class="l">Participants</span></div>
+  <div class="card stat"><span class="n accent">{{ m.sent }}</span><span class="l">Emails sent</span>
+    <span class="sub">{{ m.delivery_rate }}% delivered · {{ m.failed }} failed</span></div>
+  <div class="card stat"><span class="n">{{ m.opened }}</span><span class="l">Links opened</span>
+    <span class="sub">{{ m.open_rate }}% open rate</span></div>
+  <div class="card stat"><span class="n">{{ m.completed }}</span><span class="l">Training completed</span>
+    <span class="sub">{{ m.completion_rate }}% completion</span></div>
+</div>
+
+<div class="grid cols-2" style="margin-top:1rem">
+  <div class="card">
+    <h3>Awareness funnel</h3>
+    <div style="height:240px"><canvas id="chart-funnel"></canvas></div>
+  </div>
+  <div class="card">
+    <h3>Recommendations</h3>
+    <ul class="prose" style="margin:0;padding-left:1.1rem">
+      {% for r in recommendations %}<li style="margin-bottom:.4rem">{{ r }}</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="note safe" style="margin-top:1rem">This report includes only awareness metrics and non-sensitive
+  interaction data — never passwords, codes, cookies or session tokens.</div>
+
+<script type="application/json" id="data-funnel">{{ funnel | tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

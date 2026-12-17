@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New user' if mode=='new' else 'Edit user' }}{% endblock %}
+{% block page_title %}{{ 'New user' if mode=='new' else 'Edit user' }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Create user' if mode=='new' else 'Edit user' }}</h1>
+  {% if mode=='edit' %}<p class="sub">{{ u.email }}</p>{% endif %}</div></div>
+{% for field, errs in form.errors.items() %}
+  {% for e in errs %}<div class="flash flash-danger">{{ form[field].label.text }}: {{ e }}</div>{% endfor %}
+{% endfor %}
+<div class="card form" style="max-width:600px">
+<form method="post">
+  {{ form.csrf_token }}
+  {% if mode=='new' %}
+    <div class="field"><label>Email</label>{{ form.email() }}</div>
+  {% endif %}
+  <div class="field"><label>Full name</label>{{ form.full_name() }}</div>
+  <div class="field"><label>Role</label>{{ form.role() }}</div>
+  {% if mode=='new' %}
+    <div class="field"><label>Temporary password</label>{{ form.password() }}
+      <div class="hint">Min 12 chars incl. upper, lower, digit. User should change it after first sign-in.</div></div>
+  {% else %}
+    <div class="field checkbox">{{ form.is_active() }} <label style="margin:0">Active</label></div>
+    <div class="field"><label>Reset password (optional)</label>{{ form.new_password() }}
+      <div class="hint">Leave blank to keep the current password.</div></div>
+  {% endif %}
+  <button class="btn" type="submit">{{ form.submit.label.text }}</button>
+  <a class="btn btn-ghost" href="{{ url_for('settings.index') }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

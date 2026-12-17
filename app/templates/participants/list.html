@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Participants{% endblock %}
+{% block page_title %}Participants{% endblock %}
+{% block content %}
+{% set can_manage = current_user.has_role('campaign_manager') %}
+<div class="page-head">
+  <div><h1>Participants</h1><p class="sub">Authorized training participants. Only minimal data is collected.</p></div>
+  <div class="spacer"></div>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('participants.export_csv') }}">Export CSV</a>
+  {% if can_manage %}
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('participants.import_csv') }}">Import CSV</a>
+    <a class="btn" href="{{ url_for('participants.new') }}">+ Add participant</a>
+  {% endif %}
+</div>
+<div class="card">
+{% if participants %}
+<table class="tbl">
+  <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Consent ref</th><th>Added</th>{% if can_manage %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for p in participants %}
+    <tr>
+      <td>{{ p.display_name }}</td><td>{{ p.email }}</td><td>{{ p.department or '—' }}</td>
+      <td>{{ p.consent_reference or '—' }}</td><td>{{ p.created_at.strftime('%Y-%m-%d') }}</td>
+      {% if can_manage %}
+      <td style="white-space:nowrap">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('participants.edit', pid=p.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('participants.delete', pid=p.id) }}" class="inline"
+              onsubmit="return confirm('Delete this participant and their enrollments?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty"><div class="big">👤</div><p>No participants yet.</p>
+  {% if can_manage %}<a class="btn" href="{{ url_for('participants.new') }}" style="margin-top:.8rem">Add a participant</a>{% endif %}</div>
+{% endif %}
+</div>
+{% endblock %}

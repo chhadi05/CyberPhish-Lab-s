@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Templates{% endblock %}
+{% block page_title %}Templates{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Simulation templates</h1>
+    <p class="sub">Fictional awareness scenarios. Landing pages are educational — never login clones.</p></div>
+  <div class="spacer"></div>
+  {% if current_user.has_role('campaign_manager') %}
+    <a class="btn" href="{{ url_for('templates.new') }}">+ New template</a>
+  {% endif %}
+</div>
+<div class="grid cols-2">
+{% for t in templates %}
+  <div class="card">
+    <div style="display:flex;gap:.5rem;align-items:center;margin-bottom:.4rem">
+      <a href="{{ url_for('templates.detail', template_id=t.id) }}"><strong>{{ t.name }}</strong></a>
+      {% if t.is_builtin %}<span class="status status-active">Built-in</span>{% endif %}
+    </div>
+    <div class="sub" style="color:var(--card-muted);font-size:.82rem">Category: {{ t.category }} · Brand: {{ t.brand_label or '—' }}</div>
+    <p style="font-size:.9rem;margin:.6rem 0 .4rem">{{ t.scenario }}</p>
+    <div style="font-size:.78rem;color:var(--card-muted)">Subject: <em>{{ t.subject }}</em></div>
+    <div style="margin-top:.7rem;display:flex;gap:.4rem">
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('templates.detail', template_id=t.id) }}">Preview</a>
+      {% if current_user.has_role('campaign_manager') %}
+        {% if not t.is_builtin %}<a class="btn btn-ghost btn-sm" href="{{ url_for('templates.edit', template_id=t.id) }}">Edit</a>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+{% else %}
+  <div class="empty"><div class="big">✉</div><p>No templates.</p></div>
+{% endfor %}
+</div>
+{% endblock %}

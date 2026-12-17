@@ -1,0 +1,14 @@
+# Normalize line endings; the deploy target is Linux (Kali/Ubuntu).
+* text=auto eol=lf
+
+# Shell scripts must always be LF to run on Linux.
+*.sh text eol=lf
+
+# Python / web source as LF
+*.py text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+
+# Keep the license verbatim
+LICENSE text eol=lf

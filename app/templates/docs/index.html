@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Documentation{% endblock %}
+{% block page_title %}Documentation{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Documentation</h1></div></div>
+<div class="card prose">
+  <p>{{ APP_NAME }} is an authorized security-awareness training platform by {{ ORG_NAME }}.</p>
+  <div class="note safe"><strong>Defensive use only.</strong> This platform uses fictional templates and
+    educational landing pages. It never reproduces real login pages and never collects passwords,
+    OTPs, cookies or session tokens.</div>
+  <h2>Workflow</h2>
+  <ol>
+    <li>Create authorized <a href="{{ url_for('senders.index') }}">sender accounts</a>.</li>
+    <li>Add <a href="{{ url_for('participants.index') }}">participants</a> with consent/authorization.</li>
+    <li>Pick a fictional <a href="{{ url_for('templates.index') }}">template</a>.</li>
+    <li>Create and launch a <a href="{{ url_for('campaigns.index') }}">campaign</a> with an authorization record.</li>
+    <li>Review <a href="{{ url_for('reports.index') }}">reports</a> and run awareness follow-ups.</li>
+  </ol>
+  <p>Full guides are in the repository: README, INSTALLATION, CONFIGURATION, SECURITY, USER_GUIDE.</p>
+</div>
+{% endblock %}

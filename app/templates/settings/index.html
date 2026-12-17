@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Settings{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Settings</h1><p class="sub">Users, roles and audit activity.</p></div>
+  <div class="spacer"></div>
+  {% if current_user.has_role('super_admin') %}
+    <a class="btn" href="{{ url_for('settings.new_user') }}">+ New user</a>
+  {% endif %}
+</div>
+
+{% if current_user.has_role('super_admin') %}
+<div class="card">
+  <h3>Users &amp; roles</h3>
+  <table class="tbl">
+    <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.email }}{% if u.id==current_user.id %} <span class="role-pill">you</span>{% endif %}</td>
+        <td>{{ u.full_name or '—' }}</td>
+        <td>{{ u.role_label }}</td>
+        <td>{% if u.is_active %}<span class="status status-active">active</span>{% else %}<span class="status status-draft">disabled</span>{% endif %}</td>
+        <td><a class="btn btn-ghost btn-sm" href="{{ url_for('settings.edit_user', user_id=u.id) }}">Edit</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="hint" style="margin-top:.6rem">Roles (high → low): Super Administrator, Campaign Manager, Security Analyst, Viewer.</div>
+</div>
+{% else %}
+<div class="card"><p class="sub" style="color:var(--card-muted)">User management requires the Super Administrator role.</p></div>
+{% endif %}
+
+{% if recent_audit %}
+<div class="card" style="margin-top:1rem">
+  <h3>Recent audit log</h3>
+  <table class="tbl">
+    <thead><tr><th>When (UTC)</th><th>Actor</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for a in recent_audit %}
+      <tr><td>{{ a.timestamp.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ a.actor_email or 'system' }}</td>
+        <td>{{ a.action }}</td><td>{{ a.target_type or '' }}{{ (' #'~a.target_id) if a.target_id }}</td>
+        <td style="max-width:240px;overflow:hidden;text-overflow:ellipsis">{{ a.detail or '' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

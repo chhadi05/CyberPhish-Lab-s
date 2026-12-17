@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}{{ c.name }}{% endblock %}
+{% block page_title %}Campaign{% endblock %}
+{% block content %}
+{% set can_manage = current_user.has_role('campaign_manager') %}
+{% set sent = c.enrollments|selectattr('email_status','equalto','sent')|list|length %}
+{% set opened = c.enrollments|selectattr('opened_at')|list|length %}
+{% set done = c.enrollments|selectattr('training_completed_at')|list|length %}
+
+<div class="page-head">
+  <div>
+    <h1>{{ c.name }} <span class="status status-{{ c.status }}">{{ c.status }}</span>
+      {% if c.is_expired %}<span class="status status-completed">expired</span>{% endif %}</h1>
+    <p class="sub">{{ c.description or 'No description.' }}</p>
+  </div>
+  <div class="spacer"></div>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('campaigns.export_csv', campaign_id=c.id) }}">Export CSV</a>
+  {% if can_manage %}
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('campaigns.edit', campaign_id=c.id) }}">Edit</a>
+  {% endif %}
+</div>
+
+{% if can_manage %}
+<div class="card" style="margin-bottom:1rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
+  <strong style="font-size:.9rem">Status:</strong>
+  {% for target,label in [('active','Activate'),('paused','Pause'),('completed','Complete'),('draft','Back to draft')] %}
+    {% if target != c.status %}
+    <form method="post" action="{{ url_for('campaigns.set_status', campaign_id=c.id) }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="status" value="{{ target }}">
+      <button class="btn btn-outline btn-sm" type="submit">{{ label }}</button>
+    </form>
+    {% endif %}
+  {% endfor %}
+  <span class="spacer" style="flex:1"></span>
+  <form method="post" action="{{ url_for('campaigns.delete', campaign_id=c.id) }}" class="inline"
+        onsubmit="return confirm('Delete this campaign and all its enrollments?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+  </form>
+</div>
+{% endif %}
+
+{% if c.status == 'active' and not c.sender_id %}
+  <div class="flash flash-warning">No sender account is attached — training emails can't be sent until you set one in
+    <a href="{{ url_for('campaigns.edit', campaign_id=c.id) }}">Edit</a>. Links still work for manual distribution.</div>
+{% endif %}
+
+{% if can_manage and c.is_live and c.sender_id %}
+<div class="card" style="margin-bottom:1rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
+  <strong style="font-size:.9rem">Delivery:</strong>
+  <span class="sub" style="color:var(--card-muted);font-size:.85rem">Send the training email to all pending participants via
+    <em>{{ c.sender.name }}</em>.</span>
+  <span class="spacer" style="flex:1"></span>
+  <form method="post" action="{{ url_for('campaigns.send_emails', campaign_id=c.id) }}" class="inline"
+        onsubmit="return confirm('Send the training email to all pending participants in this campaign?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn" type="submit">Send training emails</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="grid cards" style="margin-bottom:1rem">
+  <div class="card stat"><span class="n">{{ c.enrollments|length }}</span><span class="l">Participants</span></div>
+  <div class="card stat"><span class="n accent">{{ sent }}</span><span class="l">Emails sent</span></div>
+  <div class="card stat"><span class="n">{{ opened }}</span><span class="l">Links opened</span></div>
+  <div class="card stat"><span class="n">{{ done }}</span><span class="l">Training completed</span></div>
+</div>
+
+<div class="grid cols-2">
+  <div class="card">
+    <h3>Authorization record</h3>
+    <table class="tbl">
+      <tr><th>Reference</th><td>{{ c.authorization_reference }}</td></tr>
+      <tr><th>Authorized by</th><td>{{ c.authorized_by }}</td></tr>
+      <tr><th>Scope</th><td>{{ c.authorized_scope }}</td></tr>
+      <tr><th>Template</th><td>{{ c.template.name if c.template }}</td></tr>
+      <tr><th>Sender</th><td>{{ (c.sender.name ~ ' <' ~ c.sender.from_email ~ '>') if c.sender else '— none —' }}</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Schedule</h3>
+    <table class="tbl">
+      <tr><th>Start</th><td>{{ c.start_at.strftime('%Y-%m-%d %H:%M') if c.start_at else '—' }}</td></tr>
+      <tr><th>End</th><td>{{ c.end_at.strftime('%Y-%m-%d %H:%M') if c.end_at else '—' }}</td></tr>
+      <tr><th>Links expire</th><td>{{ c.expires_at.strftime('%Y-%m-%d %H:%M') if c.expires_at else '— (no expiry) —' }}</td></tr>
+      <tr><th>Created</th><td>{{ c.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</td></tr>
+    </table>
+  </div>
+</div>
+
+{% if can_manage and available %}
+<div class="card" style="margin-top:1rem">
+  <h3>Add participants</h3>
+  <form method="post" action="{{ url_for('campaigns.assign_participants', campaign_id=c.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="participant_ids" multiple size="6" style="width:100%;padding:.5rem;border:1px solid var(--card-line);border-radius:9px">
+      {% for p in available %}<option value="{{ p.id }}">{{ p.email }} — {{ p.display_name }}{{ ' ('~p.department~')' if p.department }}</option>{% endfor %}
+    </select>
+    <div class="hint">Hold Ctrl/Cmd to select several.</div>
+    <button class="btn" type="submit" style="margin-top:.6rem">Add selected</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card" style="margin-top:1rem">
+  <h3>Enrolled participants &amp; simulation links</h3>
+  {% if c.enrollments %}
+  <table class="tbl">
+    <thead><tr><th>Participant</th><th>Email status</th><th>Opened</th><th>Completed</th><th>Link</th>{% if can_manage %}<th></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for e in c.enrollments %}
+      <tr>
+        <td>{{ e.participant.email if e.participant }}</td>
+        <td>{{ e.email_status }}{% if e.send_error %} <span title="{{ e.send_error }}">⚠</span>{% endif %}</td>
+        <td>{{ e.opened_at.strftime('%m-%d %H:%M') if e.opened_at else '—' }}</td>
+        <td>{{ e.training_completed_at.strftime('%m-%d %H:%M') if e.training_completed_at else '—' }}</td>
+        <td style="max-width:260px">
+          <div style="display:flex;gap:.3rem;align-items:center">
+            <input class="mono" style="font-size:.72rem;padding:.25rem;flex:1" readonly value="{{ links[e.id] }}">
+            <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ links[e.id] }}">Copy</button>
+          </div>
+        </td>
+        {% if can_manage %}
+        <td style="white-space:nowrap">
+          <form method="post" action="{{ url_for('campaigns.regenerate_link', campaign_id=c.id, enr_id=e.id) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-ghost btn-sm" type="submit" title="New link">↻</button>
+          </form>
+          <form method="post" action="{{ url_for('campaigns.remove_enrollment', campaign_id=c.id, enr_id=e.id) }}" class="inline"
+                onsubmit="return confirm('Remove this participant from the campaign?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-ghost btn-sm" type="submit" title="Remove">✕</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty"><div class="big">👤</div><p>No participants enrolled yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

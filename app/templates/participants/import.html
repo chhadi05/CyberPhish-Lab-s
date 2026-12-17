@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Import participants{% endblock %}
+{% block page_title %}Import participants{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Import participants (CSV)</h1>
+  <p class="sub">Upload an authorized participant list.</p></div></div>
+{% for field, errs in form.errors.items() %}
+  {% for e in errs %}<div class="flash flash-danger">{{ e }}</div>{% endfor %}
+{% endfor %}
+<div class="card form" style="max-width:640px">
+  <p>Expected columns (header row, case-insensitive):</p>
+  <pre class="mono" style="background:#f5f7fb;padding:.8rem;border-radius:9px;overflow:auto">email,first_name,last_name,department,consent_reference
+alice@corp.example,Alice,Ng,Finance,TICKET-1
+bob@corp.example,Bob,Lee,IT,TICKET-1</pre>
+  <form method="post" enctype="multipart/form-data" style="margin-top:1rem">
+    {{ form.csrf_token }}
+    <div class="field">{{ form.file() }}</div>
+    <button class="btn" type="submit">Import</button>
+    <a class="btn btn-ghost" href="{{ url_for('participants.index') }}">Cancel</a>
+  </form>
+  <div class="hint" style="margin-top:.8rem">Only <code>email</code> is required. Duplicates and invalid rows are skipped.
+    Only the fields shown are stored — no other columns are read.</div>
+</div>
+{% endblock %}

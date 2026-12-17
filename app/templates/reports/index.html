@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Reports</h1><p class="sub">Awareness metrics and exports. No credentials are ever recorded.</p></div>
+</div>
+<div class="card">
+{% if campaigns %}
+<table class="tbl">
+  <thead><tr><th>Campaign</th><th>Status</th><th>Participants</th><th></th></tr></thead>
+  <tbody>
+  {% for c in campaigns %}
+    <tr>
+      <td><a href="{{ url_for('reports.campaign', campaign_id=c.id) }}">{{ c.name }}</a></td>
+      <td><span class="status status-{{ c.status }}">{{ c.status }}</span></td>
+      <td>{{ c.enrollments|length }}</td>
+      <td style="white-space:nowrap">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('reports.campaign', campaign_id=c.id) }}">View</a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('reports.campaign_pdf', campaign_id=c.id) }}">PDF</a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('campaigns.export_csv', campaign_id=c.id) }}">CSV</a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty"><div class="big">📊</div><p>No campaigns to report on yet.</p></div>
+{% endif %}
+</div>
+{% endblock %}

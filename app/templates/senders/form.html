@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New' if mode=='new' else 'Edit' }} sender{% endblock %}
+{% block page_title %}{{ 'New sender' if mode=='new' else 'Edit sender' }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ 'Add sender account' if mode=='new' else 'Edit sender account' }}</h1>
+    <p class="sub">Configure an authorized SMTP or Gmail profile.</p></div>
+</div>
+
+{% for field, errs in form.errors.items() %}
+  {% for e in errs %}<div class="flash flash-danger">{{ form[field].label.text }}: {{ e }}</div>{% endfor %}
+{% endfor %}
+
+<div class="card form" style="max-width:720px">
+<form method="post">
+  {{ form.csrf_token }}
+  <div class="row">
+    <div class="field"><label>Profile name</label>{{ form.name() }}</div>
+    <div class="field"><label>Type</label>{{ form.sender_type() }}</div>
+  </div>
+  <div class="row">
+    <div class="field"><label>From name</label>{{ form.from_name(placeholder="IT Service Desk") }}</div>
+    <div class="field"><label>From email</label>{{ form.from_email(placeholder="training@yourorg.example") }}</div>
+  </div>
+
+  <h3 style="margin:1.1rem 0 .4rem;font-size:.95rem">SMTP settings <span class="hint" style="font-weight:400">(ignored for Gmail)</span></h3>
+  <div class="row">
+    <div class="field"><label>SMTP host</label>{{ form.smtp_host(placeholder="smtp.yourorg.example") }}</div>
+    <div class="field"><label>Port</label>{{ form.smtp_port(placeholder="587") }}</div>
+  </div>
+  <div class="field"><label>SMTP username</label>{{ form.smtp_username() }}</div>
+  <div class="field"><label>SMTP password</label>{{ form.smtp_password(placeholder="(leave blank to keep existing)") }}
+    <div class="hint">Stored encrypted. Never displayed again.</div></div>
+  <div class="row">
+    <div class="field checkbox">{{ form.use_starttls() }} <label style="margin:0">Use STARTTLS</label></div>
+    <div class="field checkbox">{{ form.use_ssl() }} <label style="margin:0">Use SSL (implicit TLS)</label></div>
+  </div>
+
+  <div class="note warn" style="font-size:.85rem">For Gmail, save first, then click <strong>Authorize</strong> on the
+    sender list to complete the official Google OAuth flow (scope: send only).</div>
+
+  <button class="btn" type="submit">{{ form.submit.label.text }}</button>
+  <a class="btn btn-ghost" href="{{ url_for('senders.index') }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+# CyberPhish Lab — keep secrets and local artifacts out of version control
+
+# Environments & secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+oauth_client_secret*.json
+token*.json
+
+# Databases (may contain participant PII)
+*.db
+*.sqlite
+*.sqlite3
+instance/
+data/*.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.Python
+build/
+dist/
+
+# Reports / exports (may contain PII)
+exports/
+reports_output/
+*.generated.pdf
+*.generated.csv
+
+# Logs
+*.log
+logs/
+
+# Test / tooling caches
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Upstream reference clone (kept outside this project; never shipped)
+upstream-zphisher/

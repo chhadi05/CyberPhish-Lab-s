@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ code }} · {{ APP_NAME }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card" style="text-align:center">
+      <div style="font-size:3rem;font-weight:800;color:var(--accent-2)">{{ code }}</div>
+      <p style="color:var(--card-muted)">{{ message }}</p>
+      <a class="btn" href="{{ url_for('dashboard.index') }}">Back to dashboard</a>
+    </div>
+  </div>
+</body>
+</html>

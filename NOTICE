@@ -1,0 +1,21 @@
+CyberPhish Lab
+Copyright (c) 2026 Cyber Secret Society (CSS)
+
+This product is a defensive security-awareness and phishing-simulation training
+platform. It is released under the GNU General Public License v3.0 (see LICENSE).
+
+------------------------------------------------------------------------------
+Attribution / inspiration
+------------------------------------------------------------------------------
+CyberPhish Lab was inspired by the open-source project "Zphisher" by htr-tech
+(https://github.com/htr-tech/zphisher), which is licensed under the GNU GPLv3.
+
+CyberPhish Lab is an INDEPENDENT implementation and contains NO source code from
+Zphisher. In particular, it does not reuse Zphisher's phishing page templates,
+credential-capture logic, or tunneling scripts. Zphisher is acknowledged here
+only as conceptual inspiration for the broader subject area (phishing awareness).
+
+The purpose and behaviour of the two projects differ fundamentally: Zphisher is a
+credential-harvesting tool, whereas CyberPhish Lab is a defensive training tool
+that uses fictional templates and educational landing pages and never collects
+credentials.

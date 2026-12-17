@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Sender Accounts{% endblock %}
+{% block page_title %}Sender Accounts{% endblock %}
+{% block content %}
+{% set can_manage = current_user.has_role('campaign_manager') %}
+<div class="page-head">
+  <div><h1>Sender accounts</h1><p class="sub">Authorized SMTP / Gmail profiles for sending training emails.</p></div>
+  <div class="spacer"></div>
+  {% if can_manage %}<a class="btn" href="{{ url_for('senders.new') }}">+ New sender</a>{% endif %}
+</div>
+
+<div class="note"><strong>Secrets are encrypted at rest.</strong> SMTP passwords and OAuth tokens are never shown here,
+  in logs, or in reports.</div>
+
+<div class="card">
+{% if senders %}
+<table class="tbl">
+  <thead><tr><th>Name</th><th>Type</th><th>From</th><th>Status</th><th>Last tested</th>{% if can_manage %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for s in senders %}
+    <tr>
+      <td><strong>{{ s.name }}</strong></td>
+      <td>{{ s.sender_type }}</td>
+      <td>{{ s.from_email }}</td>
+      <td>{% if s.verified %}<span class="status status-active">verified</span>
+          {% elif s.status=='error' %}<span class="status risk-high" title="{{ s.last_error }}">error</span>
+          {% else %}<span class="status status-draft">unverified</span>{% endif %}</td>
+      <td>{{ s.last_tested_at.strftime('%Y-%m-%d %H:%M') if s.last_tested_at else '—' }}</td>
+      {% if can_manage %}
+      <td style="white-space:nowrap">
+        <form method="post" action="{{ url_for('senders.test', sender_id=s.id) }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-ghost btn-sm" type="submit">Test</button>
+        </form>
+        {% if s.sender_type=='gmail' %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('senders.gmail_authorize', sender_id=s.id) }}">Authorize</a>
+        {% endif %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('senders.edit', sender_id=s.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('senders.delete', sender_id=s.id) }}" class="inline"
+              onsubmit="return confirm('Delete this sender?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty"><div class="big">⇅</div><p>No sender accounts configured.</p>
+  {% if can_manage %}<a class="btn" href="{{ url_for('senders.new') }}" style="margin-top:.8rem">Add a sender</a>{% endif %}</div>
+{% endif %}
+</div>
+{% endblock %}

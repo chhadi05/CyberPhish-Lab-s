@@ -1,0 +1,37 @@
+# CyberPhish Lab — core dependencies
+# Target: Python 3.11+ (tested on 3.14), Kali Linux / Ubuntu / Windows dev
+
+Flask>=3.0,<4.0
+Flask-SQLAlchemy>=3.1
+Flask-Login>=0.6
+Flask-WTF>=1.2
+Flask-Limiter>=3.5
+WTForms>=3.1
+SQLAlchemy>=2.0
+
+# Security
+argon2-cffi>=23.1          # modern password hashing
+cryptography>=42.0         # Fernet encryption of sender secrets at rest
+
+# Config / validation
+python-dotenv>=1.0
+email-validator>=2.1
+
+# Reporting
+reportlab>=4.1             # PDF export
+
+# Production WSGI server (Linux: Kali/Ubuntu)
+gunicorn>=21.2; sys_platform != "win32"
+
+# Outbound HTTP (URL analyzer threat-intel lookups, optional)
+requests>=2.31
+
+# Gmail OAuth (optional — only needed if you use the Gmail sender type)
+google-auth>=2.29
+google-auth-oauthlib>=1.2
+google-api-python-client>=2.130
+
+# --- PostgreSQL support (optional) ---
+# Uncomment to use PostgreSQL instead of SQLite, then set
+# DATABASE_URL=postgresql+psycopg://user:pass@host:5432/cyberphish
+# psycopg[binary]>=3.1

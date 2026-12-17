@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New' if mode=='new' else 'Edit' }} template{% endblock %}
+{% block page_title %}{{ 'New template' if mode=='new' else 'Edit template' }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ 'Create template' if mode=='new' else 'Edit template' }}</h1>
+    <p class="sub">Use fictional brands only. Placeholders: <code>{{ '{{first_name}}' }}</code>
+      <code>{{ '{{brand}}' }}</code> <code>{{ '{{link}}' }}</code></p></div>
+</div>
+
+{% for field, errs in form.errors.items() %}
+  {% for e in errs %}<div class="flash flash-danger">{{ form[field].label.text }}: {{ e }}</div>{% endfor %}
+{% endfor %}
+
+<div class="note safe"><strong>Defensive rule:</strong> the landing body must educate the participant
+  (warning signs, what to do). Never recreate a real service's login page or ask for credentials.</div>
+
+<div class="card form" style="max-width:860px">
+<form method="post">
+  {{ form.csrf_token }}
+  <div class="row">
+    <div class="field"><label>Template name</label>{{ form.name() }}</div>
+    <div class="field"><label>Category</label>{{ form.category(placeholder="e.g. delivery, password") }}</div>
+    <div class="field"><label>Fictional brand</label>{{ form.brand_label(placeholder="e.g. NimbusMail") }}</div>
+  </div>
+
+  <h3 style="margin:1.1rem 0 .4rem;font-size:.95rem">Simulated email</h3>
+  <div class="field"><label>Subject</label>{{ form.subject() }}</div>
+  <div class="field"><label>Email body (HTML)</label>{{ form.email_body(rows=8) }}</div>
+  <div class="field"><label>Scenario notes</label>{{ form.scenario(rows=2) }}</div>
+
+  <h3 style="margin:1.1rem 0 .4rem;font-size:.95rem">Educational landing page</h3>
+  <div class="field"><label>Landing headline</label>{{ form.landing_headline() }}</div>
+  <div class="field"><label>Landing body (HTML)</label>{{ form.landing_body(rows=8) }}</div>
+  <div class="field"><label>Awareness takeaway</label>{{ form.awareness_message(rows=2) }}</div>
+
+  <button class="btn" type="submit">{{ form.submit.label.text }}</button>
+  <a class="btn btn-ghost" href="{{ url_for('templates.index') if mode=='new' else url_for('templates.detail', template_id=t.id) }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}{{ APP_NAME }}{% endblock %} · {{ APP_NAME }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="app">
+  <input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">⬡</span>
+      <div>
+        <strong>{{ APP_NAME }}</strong>
+        <small>{{ ORG_NAME }}</small>
+      </div>
+    </div>
+    <nav class="nav">
+      {% set ep = request.endpoint or '' %}
+      <a href="{{ url_for('dashboard.index') }}" class="{{ 'active' if ep.startswith('dashboard') }}">▦ Dashboard</a>
+      <a href="{{ url_for('campaigns.index') }}" class="{{ 'active' if ep.startswith('campaigns') }}">◎ Campaigns</a>
+      <a href="{{ url_for('templates.index') }}" class="{{ 'active' if ep.startswith('templates') }}">✉ Templates</a>
+      <a href="{{ url_for('participants.index') }}" class="{{ 'active' if ep.startswith('participants') }}">👤 Participants</a>
+      <a href="{{ url_for('senders.index') }}" class="{{ 'active' if ep.startswith('senders') }}">⇅ Sender Accounts</a>
+      <a href="{{ url_for('reports.index') }}" class="{{ 'active' if ep.startswith('reports') }}">📊 Reports</a>
+      <a href="{{ url_for('urlanalyzer.index') }}" class="{{ 'active' if ep.startswith('urlanalyzer') }}">🛡 URL Analyzer</a>
+      <a href="{{ url_for('settings.index') }}" class="{{ 'active' if ep.startswith('settings') }}">⚙ Settings</a>
+      <a href="{{ url_for('docs.index') }}" class="{{ 'active' if ep.startswith('docs') }}">📖 Documentation</a>
+    </nav>
+    <div class="sidebar-foot">
+      <span class="badge badge-safe">Defensive training only</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <label for="nav-toggle" class="nav-burger" aria-label="Toggle navigation">☰</label>
+      <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+      <div class="topbar-right">
+        {% if current_user.is_authenticated %}
+          <span class="who">{{ current_user.full_name or current_user.email }}
+            <em class="role-pill">{{ current_user.role_label }}</em></span>
+          <a class="link" href="{{ url_for('auth.change_password') }}">Password</a>
+          <form action="{{ url_for('auth.logout') }}" method="post" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-ghost btn-sm" type="submit">Sign out</button>
+          </form>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flashes">
+            {% for category, msg in messages %}
+              <div class="flash flash-{{ category }}">{{ msg }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+      {{ APP_NAME }} — {{ ORG_NAME }}. For authorized security-awareness training only.
+    </footer>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

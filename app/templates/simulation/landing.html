@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Security Awareness</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <div class="auth-wrap" style="align-items:flex-start;padding-top:3rem">
+    <div class="auth-card" style="max-width:640px">
+      <div style="text-align:center;margin-bottom:1rem">
+        <div style="font-size:2.6rem">🛡️</div>
+        <h1 style="margin:.3rem 0;font-size:1.4rem">{{ template.landing_headline }}</h1>
+        <p style="color:var(--card-muted);margin:0">This was a simulated phishing exercise — you are safe.</p>
+      </div>
+
+      <div class="note safe">
+        <strong>No information was collected.</strong> No password, code, or personal data was
+        requested or stored. This page exists only to help you spot the next real attack.
+      </div>
+
+      <div class="prose">{{ template.landing_body | safe }}</div>
+
+      {% if template.awareness_message %}
+        <div class="note"><strong>Takeaway:</strong> {{ template.awareness_message }}</div>
+      {% endif %}
+
+      {% if completed %}
+        <div class="flash flash-success" style="margin-top:1rem">✔ Thanks — your training completion has been recorded.</div>
+      {% else %}
+        <form method="post" action="{{ url_for('simulation.complete', token=enrollment.token) }}" style="margin-top:1rem">
+          <button class="btn" type="submit" style="width:100%">I understand — mark training complete</button>
+        </form>
+      {% endif %}
+
+      <p style="text-align:center;color:var(--card-muted);font-size:.76rem;margin-top:1.2rem">
+        Authorized security-awareness training.
+      </p>
+    </div>
+  </div>
+</body>
+</html>

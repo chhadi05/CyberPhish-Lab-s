@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ t.name }}{% endblock %}
+{% block page_title %}Template preview{% endblock %}
+{% block content %}
+{% set can_manage = current_user.has_role('campaign_manager') %}
+<div class="page-head">
+  <div><h1>{{ t.name }} {% if t.is_builtin %}<span class="status status-active">Built-in</span>{% endif %}</h1>
+    <p class="sub">Category: {{ t.category }} · Fictional brand: {{ t.brand_label or '—' }}</p></div>
+  <div class="spacer"></div>
+  {% if can_manage %}
+    {% if not t.is_builtin %}
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('templates.edit', template_id=t.id) }}">Edit</a>{% endif %}
+    <form method="post" action="{{ url_for('templates.duplicate', template_id=t.id) }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-ghost btn-sm" type="submit">Duplicate</button>
+    </form>
+    {% if not t.is_builtin %}
+    <form method="post" action="{{ url_for('templates.delete', template_id=t.id) }}" class="inline"
+          onsubmit="return confirm('Delete this template?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+    </form>{% endif %}
+  {% endif %}
+</div>
+
+<div class="grid cols-2">
+  <div class="card">
+    <h3>Simulated email (preview)</h3>
+    <div style="border:1px solid var(--card-line);border-radius:9px;overflow:hidden">
+      <div style="background:#f5f7fb;padding:.6rem .8rem;border-bottom:1px solid var(--card-line);font-size:.85rem">
+        <strong>Subject:</strong> {{ subject_preview }}</div>
+      <div style="padding:.9rem;font-size:.9rem">{{ email_preview | safe }}</div>
+    </div>
+    <p class="hint" style="color:var(--card-muted);font-size:.78rem;margin-top:.5rem">
+      Rendered with sample data. The {{ '{{link}}' }} placeholder becomes each participant's unique link.</p>
+  </div>
+  <div class="card">
+    <h3>Educational landing page (preview)</h3>
+    <div style="border:1px solid var(--card-line);border-radius:9px;padding:.9rem">
+      <h2 style="font-size:1.1rem;margin:.2rem 0">{{ t.landing_headline }}</h2>
+      <div style="font-size:.9rem">{{ landing_preview | safe }}</div>
+      {% if t.awareness_message %}<div class="note" style="margin-top:.8rem"><strong>Takeaway:</strong> {{ t.awareness_message }}</div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add' if mode=='new' else 'Edit' }} participant{% endblock %}
+{% block page_title %}{{ 'Add participant' if mode=='new' else 'Edit participant' }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Add participant' if mode=='new' else 'Edit participant' }}</h1></div></div>
+{% for field, errs in form.errors.items() %}
+  {% for e in errs %}<div class="flash flash-danger">{{ form[field].label.text }}: {{ e }}</div>{% endfor %}
+{% endfor %}
+<div class="card form" style="max-width:640px">
+<form method="post">
+  {{ form.csrf_token }}
+  <div class="field"><label>Email</label>{{ form.email() }}</div>
+  <div class="row">
+    <div class="field"><label>First name</label>{{ form.first_name() }}</div>
+    <div class="field"><label>Last name</label>{{ form.last_name() }}</div>
+  </div>
+  <div class="field"><label>Department</label>{{ form.department() }}</div>
+  <div class="field"><label>Consent / authorization reference</label>{{ form.consent_reference() }}
+    <div class="hint">Record the basis on which this person is included in training.</div></div>
+  <div class="field"><label>Notes</label>{{ form.notes(rows=2) }}</div>
+  <button class="btn" type="submit">{{ form.submit.label.text }}</button>
+  <a class="btn btn-ghost" href="{{ url_for('participants.index') }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

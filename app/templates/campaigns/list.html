@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Campaigns{% endblock %}
+{% block page_title %}Campaigns{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Campaigns</h1><p class="sub">Authorized awareness training campaigns.</p></div>
+  <div class="spacer"></div>
+  {% if current_user.has_role('campaign_manager') %}
+    <a class="btn" href="{{ url_for('campaigns.new') }}">+ New campaign</a>
+  {% endif %}
+</div>
+<div class="card">
+{% if campaigns %}
+<table class="tbl">
+  <thead><tr><th>Name</th><th>Status</th><th>Template</th><th>Participants</th><th>Authorization</th><th>Expires</th></tr></thead>
+  <tbody>
+  {% for c in campaigns %}
+    <tr>
+      <td><a href="{{ url_for('campaigns.detail', campaign_id=c.id) }}"><strong>{{ c.name }}</strong></a>
+        {% if c.is_expired %}<span class="status status-completed">expired</span>{% endif %}</td>
+      <td><span class="status status-{{ c.status }}">{{ c.status }}</span></td>
+      <td>{{ c.template.name if c.template }}</td>
+      <td>{{ c.enrollments|length }}</td>
+      <td>{{ c.authorization_reference }}</td>
+      <td>{{ c.expires_at.strftime('%Y-%m-%d %H:%M') if c.expires_at else '—' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty"><div class="big">◎</div><p>No campaigns yet.</p>
+  {% if current_user.has_role('campaign_manager') %}
+  <a class="btn" href="{{ url_for('campaigns.new') }}" style="margin-top:.8rem">Create your first campaign</a>{% endif %}
+</div>
+{% endif %}
+</div>
+{% endblock %}

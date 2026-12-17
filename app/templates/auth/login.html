@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sign in · {{ APP_NAME }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand">
+        <span class="brand-mark" style="font-size:2rem;color:var(--accent)">⬡</span>
+        <div><strong>{{ APP_NAME }}</strong><br><small>{{ ORG_NAME }}</small></div>
+      </div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, msg in messages %}
+          <div class="flash flash-{{ category }}" style="margin-bottom:.8rem">{{ msg }}</div>
+        {% endfor %}
+      {% endwith %}
+      <form method="post" class="form" style="max-width:none">
+        {{ form.csrf_token }}
+        <div class="field">
+          <label>Email</label>
+          {{ form.email(autofocus=true, autocomplete="username", placeholder="you@example.org") }}
+        </div>
+        <div class="field">
+          <label>Password</label>
+          {{ form.password(autocomplete="current-password", placeholder="••••••••••••") }}
+        </div>
+        <div class="field checkbox">{{ form.remember }} <label style="margin:0">Keep me signed in</label></div>
+        <button class="btn" type="submit" style="width:100%">Sign in</button>
+      </form>
+      <p style="text-align:center;color:var(--card-muted);font-size:.78rem;margin-top:1rem">
+        Authorized security-awareness training platform.
+      </p>
+    </div>
+  </div>
+</body>
+</html>
